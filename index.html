@@ -1,0 +1,1840 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Buket Bunga Semangat UAS untuk Madina 🌼</title>
+    <style>
+        /* =====================================================================
+           1. RESET & LATAR BELAKANG HANGAT TERANG (ANTI LAYAR HITAM)
+           ===================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #FCF8F2;
+            background-image:
+                radial-gradient(circle at 20% 15%, rgba(255, 245, 225, 0.95) 0%, rgba(252, 248, 242, 0) 55%),
+                radial-gradient(circle at 82% 82%, rgba(248, 224, 214, 0.72) 0%, rgba(252, 248, 242, 0) 55%),
+                linear-gradient(155deg, #FCF8F2 0%, #F7EDE0 52%, #F2E4D3 100%);
+            color: #543734;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        /* Tekstur Kertas Halus di Latar Belakang */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(84, 55, 52, 0.045) 1px, transparent 0);
+            background-size: 20px 20px;
+            z-index: 1;
+        }
+
+        /* Canvas Buket Bunga Fullscreen */
+        #bouquetCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            z-index: 5;
+            cursor: pointer;
+        }
+
+        /* =====================================================================
+           2. KOMPONEN UI GLASSMORPHISM & TOMBOL INTERAKTIF
+           ===================================================================== */
+        .glass-panel {
+            background: rgba(255, 252, 248, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(196, 158, 118, 0.38);
+            box-shadow: 0 10px 28px -6px rgba(84, 55, 52, 0.12), 0 2px 6px rgba(84, 55, 52, 0.05);
+        }
+
+        /* Header Atas */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            padding: 16px 20px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            pointer-events: none;
+        }
+
+        .title-card {
+            pointer-events: auto;
+            border-radius: 20px;
+            padding: 12px 18px;
+            max-width: 75%;
+        }
+
+        .title-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #6B8470;
+            margin-bottom: 2px;
+        }
+
+        .title-main {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(19px, 3vw, 25px);
+            font-weight: 700;
+            color: #543734;
+            line-height: 1.2;
+        }
+
+        .title-sub {
+            font-size: clamp(12px, 2vw, 13.5px);
+            color: rgba(84, 55, 52, 0.78);
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
+        /* Tombol Suara */
+        .btn-sound {
+            pointer-events: auto;
+            border-radius: 999px;
+            padding: 10px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #543734;
+            cursor: pointer;
+            transition: transform 0.18s ease, background-color 0.2s ease;
+        }
+
+        .btn-sound:hover {
+            background: rgba(255, 255, 255, 0.96);
+        }
+
+        .btn-sound:active {
+            transform: scale(0.94);
+        }
+
+        /* Prompt Awal Buka Buket */
+        .unbox-prompt {
+            position: fixed;
+            bottom: 28px;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 0 16px;
+            pointer-events: none;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        .unbox-hint {
+            pointer-events: auto;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #543734;
+            text-align: center;
+        }
+
+        .btn-primary-bloom {
+            pointer-events: auto;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 999px;
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #DF8D92 0%, #CE747A 100%);
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            box-shadow: 0 12px 26px -4px rgba(206, 116, 122, 0.45);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            animation: pulseFloat 2.4s ease-in-out infinite;
+            transition: transform 0.18s ease;
+        }
+
+        .btn-primary-bloom:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes pulseFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* Kartu Pesan Lucu Saat Bunga Ditekan */
+        .flower-note-wrapper {
+            position: fixed;
+            top: 96px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            width: 92%;
+            max-width: 430px;
+            pointer-events: auto;
+        }
+
+        .flower-note-card {
+            border-radius: 24px;
+            padding: 16px 18px;
+            position: relative;
+            border: 1px solid rgba(217, 138, 140, 0.48);
+            animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .btn-close-small {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(84, 55, 52, 0.1);
+            color: #543734;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .note-body {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding-right: 22px;
+        }
+
+        .note-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: #FCECE8;
+            border: 1px solid rgba(217, 138, 140, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .note-header-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .note-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #543734;
+        }
+
+        .note-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: #F6DFD9;
+            color: #6B423F;
+        }
+
+        .note-text {
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: rgba(84, 55, 52, 0.9);
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Bar Tombol Aksi di Bawah */
+        .bottom-controls {
+            position: fixed;
+            bottom: 18px;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            padding: 0 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .tap-guide-pill {
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(84, 55, 52, 0.82);
+            background: rgba(255, 253, 250, 0.82);
+            padding: 5px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(196, 158, 118, 0.3);
+        }
+
+        .action-toolbar {
+            pointer-events: auto;
+            border-radius: 22px;
+            padding: 7px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            max-width: 640px;
+        }
+
+        .btn-tool {
+            border: 1px solid rgba(84, 55, 52, 0.12);
+            border-radius: 999px;
+            padding: 9px 14px;
+            background: rgba(255, 255, 255, 0.92);
+            color: #543734;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(84, 55, 52, 0.06);
+            transition: transform 0.16s ease, background-color 0.2s ease;
+        }
+
+        .btn-tool:hover {
+            background: #FFFFFF;
+        }
+
+        .btn-tool:active {
+            transform: scale(0.94);
+        }
+
+        .btn-tool-accent {
+            background: linear-gradient(135deg, #DF8D92 0%, #CA7076 100%);
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .btn-tool-accent:hover {
+            background: linear-gradient(135deg, #E4969B 0%, #D2787E 100%);
+        }
+
+        /* =====================================================================
+           3. MODAL KARTU UCAPAN TEKSTUR KERTAS KATUN
+           ===================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: rgba(84, 55, 52, 0.36);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .cotton-letter {
+            width: 100%;
+            max-width: 440px;
+            border-radius: 28px;
+            padding: 20px;
+            background: linear-gradient(145deg, #FFFDFB 0%, #F9F0E6 100%);
+            box-shadow:
+                0 24px 48px -12px rgba(68, 42, 39, 0.28),
+                0 0 0 1px rgba(196, 158, 118, 0.45),
+                inset 0 0 28px rgba(244, 220, 214, 0.38);
+            animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .letter-inner-frame {
+            border: 1px solid rgba(196, 158, 118, 0.5);
+            border-radius: 20px;
+            padding: 22px 20px;
+            position: relative;
+        }
+
+        .btn-close-modal {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(196, 158, 118, 0.55);
+            background: #FCF8F2;
+            color: #543734;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(84, 55, 52, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .letter-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #6B8470;
+            background: rgba(107, 132, 112, 0.12);
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .letter-heading {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: #543734;
+        }
+
+        .letter-paragraphs {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: rgba(84, 55, 52, 0.92);
+        }
+
+        .letter-highlight-box {
+            background: rgba(252, 236, 232, 0.8);
+            border: 1px solid rgba(217, 138, 140, 0.35);
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .letter-footer {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(196, 158, 118, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .letter-sign {
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            font-weight: 700;
+            font-size: 15px;
+            color: rgba(84, 55, 52, 0.82);
+        }
+
+        .btn-copy-msg {
+            border: none;
+            border-radius: 999px;
+            padding: 9px 16px;
+            background: #543734;
+            color: #FCF8F2;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(14px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (max-width: 480px) {
+            .top-header { padding: 12px 14px; }
+            .title-card { padding: 10px 14px; max-width: 72%; }
+            .btn-sound span.label-text { display: none; }
+            .btn-tool { padding: 8px 12px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas Utama untuk Buket Bunga Botanikal Realistis -->
+    <canvas id="bouquetCanvas"></canvas>
+
+    <!-- =========================================================
+         HEADER ATAS
+         ========================================================= -->
+    <header class="top-header">
+        <div class="glass-panel title-card">
+            <div class="title-eyebrow">🌿 Kiriman Bunga Virtual</div>
+            <h1 class="title-main">Untuk Madinaa ✨</h1>
+            <p id="subHeaderText" class="title-sub">Ada buket penyemangat UAS nih, coba dibuka dulu~</p>
+        </div>
+
+        <button id="soundToggleBtn" class="glass-panel btn-sound" onclick="toggleSound()" aria-label="Suara">
+            <span id="soundIcon">🔊</span>
+            <span id="soundLabel" class="label-text">Suara Lembut</span>
+        </button>
+    </header>
+
+    <!-- =========================================================
+         STAGE 1: TOMBOL BUKA BUKET (SAAT BUKET MASIH TERBUNGKUS)
+         ========================================================= -->
+    <div id="unboxPromptContainer" class="unbox-prompt">
+        <div class="glass-panel unbox-hint">
+            🎀 Tap pitanya atau tombol di bawah buat buka buketnya!
+        </div>
+        <button id="openBouquetBtn" class="btn-primary-bloom" onclick="openBouquet()">
+            <span>Buka Buket</span>
+            <span>🌸</span>
+        </button>
+    </div>
+
+    <!-- =========================================================
+         STAGE 2: KARTU PESAN SAAT BUNGA DI-TAP
+         ========================================================= -->
+    <div id="flowerNoteWrapper" class="flower-note-wrapper hidden">
+        <div class="glass-panel flower-note-card">
+            <button class="btn-close-small" onclick="closeFlowerNote()" aria-label="Tutup">✕</button>
+            <div class="note-body">
+                <div id="noteIcon" class="note-icon-box">🌸</div>
+                <div>
+                    <div class="note-header-row">
+                        <span id="noteTitle" class="note-title">Lush Pink Peony</span>
+                        <span id="noteTag" class="note-tag">Lancar Jaya</span>
+                    </div>
+                    <p id="noteQuote" class="note-text">
+                        "Semoga UAS Madina lancar jaya dan dimudahkan semuanya!"
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         STAGE 2: BAR KONTROL INTERAKTIF DI BAWAH
+         ========================================================= -->
+    <div id="bottomControls" class="bottom-controls hidden">
+        <div class="tap-guide-pill">
+            ✨ Tap bunganya langsung di buket buat baca pesan penyemangatnya!
+        </div>
+        <div class="glass-panel action-toolbar">
+            <button class="btn-tool" onclick="replayBloom()">
+                <span>✨</span>
+                <span>Mekarkan Ulang</span>
+            </button>
+            <button class="btn-tool" onclick="sprayDewMist()">
+                <span>💧</span>
+                <span>Semprot Embun</span>
+            </button>
+            <button class="btn-tool" onclick="triggerWindGust()">
+                <span>🍃</span>
+                <span>Tiup Angin</span>
+            </button>
+            <button class="btn-tool btn-tool-accent" onclick="openGreetingModal()">
+                <span>💌</span>
+                <span>Kartu Ucapan</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL KARTU UCAPAN (SEMANGAT UAS & SEHAT SELALU)
+         ========================================================= -->
+    <div id="greetingModal" class="modal-backdrop hidden" onclick="handleModalBackdropClick(event)">
+        <div class="cotton-letter">
+            <div class="letter-inner-frame">
+                <button class="btn-close-modal" onclick="closeGreetingModal()" aria-label="Tutup kartu">✕</button>
+                <div style="text-align: center;">
+                    <span class="letter-badge">🌼 Catatan Kecil dari Buket</span>
+                    <h2 class="letter-heading">Semangat UAS, Madinaa! ✨</h2>
+                </div>
+
+                <div class="letter-paragraphs">
+                    <p>
+                        Ini kiriman bunga virtual biar mata seger abis baca materi ujian—tenang aja, yang ini <strong>anti-layu</strong> dan nggak perlu repot nyari vas air! 🌷
+                    </p>
+                    <p>
+                        Semoga UAS-nya lancar jaya, dimudahkan pas ngerjain soal-soalnya, dan kamu sehat selalu ya! Jangan keseringan begadang dan jangan lupa minum air putih. 🌿
+                    </p>
+                    <div class="letter-highlight-box">
+                        <strong>🎀 Doa Biar Makin Plong:</strong><br>
+                        Semoga semua materi yang dibaca nyangkut rapi di ingatan pas ujian, dan abis UAS selesai bisa istirahat plus jajan enak sepuasnya!
+                    </div>
+                </div>
+
+                <div class="letter-footer">
+                    <span class="letter-sign">— Untuk Madina 🌼</span>
+                    <button class="btn-copy-msg" onclick="copyGreetingMessage()">
+                        <span>📋</span>
+                        <span id="copyBtnText">Salin Pesan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. AUDIO WEB API (SUARA KOTAK MUSIK / HARPA LEMBUT & SEMPROT EMBUN)
+           ===================================================================== */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function ensureAudioContext() {
+            if (!soundEnabled) return null;
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (err) {
+                // Abaikan jika browser membatasi audio
+            }
+            return audioCtx;
+        }
+
+        function playHarpNote(freq, delay = 0, duration = 0.85, gainPeak = 0.11) {
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime + delay;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.025);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + duration + 0.04);
+            } catch (err) {}
+        }
+
+        function playBloomArpeggio() {
+            const chord = [523.25, 659.25, 783.99, 987.77, 1046.50, 1318.51];
+            chord.forEach((f, idx) => {
+                playHarpNote(f, idx * 0.09, 1.15, 0.10);
+            });
+        }
+
+        function playMistSpraySound() {
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+            try {
+                const bufferSize = Math.floor(ctx.sampleRate * 0.28);
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+                }
+
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 3400;
+                filter.Q.value = 1.2;
+
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.14, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                noise.start();
+            } catch (err) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundLabel').textContent = soundEnabled ? 'Suara Lembut' : 'Suara Mati';
+            if (soundEnabled) {
+                playHarpNote(783.99, 0, 0.5, 0.09);
+            }
+        }
+
+        /* =====================================================================
+           2. HELPER CANVAS AMAN (ANTI ERROR RADIUS & BROWSER KOMPATIBILITAS)
+           ===================================================================== */
+        const canvas = document.getElementById('bouquetCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = 1;
+
+        function safeRadius(r) {
+            return Math.max(0.01, r);
+        }
+
+        function drawRoundedRectPath(context, x, y, w, h, r) {
+            const rad = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+            context.beginPath();
+            context.moveTo(x + rad, y);
+            context.lineTo(x + w - rad, y);
+            context.quadraticCurveTo(x + w, y, x + w, y + rad);
+            context.lineTo(x + w, y + h - rad);
+            context.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+            context.lineTo(x + rad, y + h);
+            context.quadraticCurveTo(x, y + h, x, y + h - rad);
+            context.lineTo(x, y + rad);
+            context.quadraticCurveTo(x, y, x + rad, y);
+            context.closePath();
+        }
+
+        function resizeCanvas() {
+            width = Math.max(300, window.innerWidth);
+            height = Math.max(300, window.innerHeight);
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        /* =====================================================================
+           3. DATA BUKET BUNGA BOTANIKAL REALISTIS (14 BUNGA + DEDAUNAN)
+           ===================================================================== */
+        let isOpened = false;
+        let unboxProgress = 0.08;   // 0.08 = sedikit mengintip cantik saat awal, 1 = terbuka penuh
+        let targetUnbox = 0.08;
+        let bloomTimer = 0.25;      // Kuncup indah saat awal, mekar penuh saat dibuka
+        let windAmount = 0;
+        let windTarget = 0;
+
+        let bokehParticles = [];
+        let fallingPetals = [];
+        let dewDrops = [];
+        let ribbonHitbox = { x: width * 0.5, y: height * 0.6, r: 75 };
+
+        // Daftar elemen botanikal berlapis (dari lapisan belakang ke depan)
+        const botanicalElements = [
+            // --- DEDAUNAN & BABY'S BREATH (LAPISAN BELAKANG) ---
+            {
+                type: 'darkleaf', interactive: false,
+                ox: -135, oy: -120, angle: -0.68, scale: 1.05, delay: 0.05, bloom: 0.3, bounce: 0
+            },
+            {
+                type: 'darkleaf', interactive: false,
+                ox: 138, oy: -115, angle: 0.68, scale: 1.05, delay: 0.08, bloom: 0.3, bounce: 0
+            },
+            {
+                type: 'eucalyptus', interactive: false,
+                ox: -118, oy: -168, angle: -0.46, scale: 1.08, delay: 0.10, bloom: 0.35, bounce: 0
+            },
+            {
+                type: 'eucalyptus', interactive: false,
+                ox: 122, oy: -162, angle: 0.48, scale: 1.08, delay: 0.12, bloom: 0.35, bounce: 0
+            },
+            {
+                type: 'eucalyptus', interactive: false,
+                ox: -146, oy: -62, angle: -0.78, scale: 0.96, delay: 0.15, bloom: 0.35, bounce: 0
+            },
+            {
+                type: 'eucalyptus', interactive: false,
+                ox: 148, oy: -58, angle: 0.78, scale: 0.96, delay: 0.18, bloom: 0.35, bounce: 0
+            },
+            {
+                type: 'babysbreath', interactive: false,
+                ox: -92, oy: -136, angle: -0.32, scale: 1.0, delay: 0.22, bloom: 0.3, bounce: 0
+            },
+            {
+                type: 'babysbreath', interactive: false,
+                ox: 96, oy: -132, angle: 0.34, scale: 1.0, delay: 0.25, bloom: 0.3, bounce: 0
+            },
+
+            // --- 4 CREAM BUTTER RANUNCULUS ---
+            {
+                type: 'ranunculus', interactive: true,
+                name: 'Cream Butter Ranunculus',
+                tag: 'Materi Nyangkut 🌼',
+                emoji: '🌼',
+                quote: 'Kelopaknya tersusun rapi berlapis-lapis, semoga materi yang Madina baca juga nyangkut rapi pas ngerjain UAS!',
+                ox: -54, oy: -166, angle: -0.18, scale: 0.94, delay: 0.30, bloom: 0.22, bounce: 0, hitR: 44
+            },
+            {
+                type: 'ranunculus', interactive: true,
+                name: 'Ivory Ranunculus',
+                tag: 'Fokus Maksimal 🧈',
+                emoji: '🌼',
+                quote: 'Semoga pas baca soal UAS nanti langsung kepikiran jawabannya tanpa perlu lama-lama mikir keras!',
+                ox: 56, oy: -162, angle: 0.20, scale: 0.94, delay: 0.34, bloom: 0.22, bounce: 0, hitR: 44
+            },
+            {
+                type: 'ranunculus', interactive: true,
+                name: 'Vanilla Butter Ranunculus',
+                tag: 'Jangan Begadang 🌙',
+                emoji: '🌼',
+                quote: 'Pengingat lembut dari kelopak ranunculus: tidur yang cukup ya, otak juga butuh istirahat biar tetap fresh!',
+                ox: -108, oy: -52, angle: -0.44, scale: 0.90, delay: 0.42, bloom: 0.22, bounce: 0, hitR: 42
+            },
+            {
+                type: 'ranunculus', interactive: true,
+                name: 'Honey Cream Ranunculus',
+                tag: 'Reward Jajan 🍯',
+                emoji: '🌼',
+                quote: 'Abis kelar satu mata kuliah, jangan lupa kasih reward jajan enak buat diri sendiri ya Madina!',
+                ox: 112, oy: -48, angle: 0.45, scale: 0.90, delay: 0.46, bloom: 0.22, bounce: 0, hitR: 42
+            },
+
+            // --- 4 PEACH GARDEN ROSES ---
+            {
+                type: 'rose', interactive: true,
+                name: 'Peach Garden Rose',
+                tag: 'Soal Bersahabat 🍑',
+                emoji: '🌹',
+                quote: 'Mawar peach pembawa hoki: semoga soal-soal UAS besok bersahabat dan sesuai sama yang dipelajari!',
+                ox: -82, oy: -106, angle: -0.26, scale: 1.02, delay: 0.50, bloom: 0.22, bounce: 0, hitR: 48
+            },
+            {
+                type: 'rose', interactive: true,
+                name: 'Apricot Garden Rose',
+                tag: 'Anti-Panik Club ✨',
+                emoji: '🌹',
+                quote: 'Kalau ketemu soal yang agak panjang, tarik napas pelan dulu. Pelan-pelan pasti bisa dikerjain!',
+                ox: 84, oy: -102, angle: 0.28, scale: 1.02, delay: 0.54, bloom: 0.22, bounce: 0, hitR: 48
+            },
+            {
+                type: 'rose', interactive: true,
+                name: 'Coral Sunset Rose',
+                tag: 'Sehat Selalu ☀️',
+                emoji: '🌹',
+                quote: 'Jangan lupa makan tepat waktu ya Madina, ngerjain ujian butuh energi yang penuh biar nggak lemes!',
+                ox: -64, oy: -26, angle: -0.24, scale: 0.92, delay: 0.64, bloom: 0.22, bounce: 0, hitR: 44
+            },
+            {
+                type: 'rose', interactive: true,
+                name: 'Warm Peach Rose',
+                tag: 'Minum Air Putih 💧',
+                emoji: '🌹',
+                quote: 'Sudah minum air putih belum hari ini? Biar konsentrasinya tetap tajam dan tenggorokan adem!',
+                ox: 66, oy: -24, angle: 0.24, scale: 0.92, delay: 0.68, bloom: 0.22, bounce: 0, hitR: 44
+            },
+
+            // --- 3 LUSH PINK PEONIES (BINTANG UTAMA BUKET) ---
+            {
+                type: 'peony', interactive: true,
+                name: 'Lush Pink Peony',
+                tag: 'Lancar Jaya 🌸',
+                emoji: '🌸',
+                quote: 'Peony ini mekarnya maksimal, persis doa biar seluruh ujian UAS Madina lancar jaya sampai hari terakhir!',
+                ox: 0, oy: -104, angle: -0.02, scale: 1.22, delay: 0.58, bloom: 0.24, bounce: 0, hitR: 56
+            },
+            {
+                type: 'peony', interactive: true,
+                name: 'Blush Velvet Peony',
+                tag: 'Mata Seger Lagi 💖',
+                emoji: '🌸',
+                quote: 'Kelopaknya empuk kayak awan stroberi, dikirim biar mata Madina seger lagi abis baca catatan!',
+                ox: -36, oy: -52, angle: -0.14, scale: 1.06, delay: 0.72, bloom: 0.24, bounce: 0, hitR: 50
+            },
+            {
+                type: 'peony', interactive: true,
+                name: 'Rosy Cloud Peony',
+                tag: 'Semangat Terus 🌷',
+                emoji: '🌸',
+                quote: 'Bunga yang ini anti-layu dan nggak perlu disiram, siap nemenin Madina sampai masa UAS selesai!',
+                ox: 38, oy: -50, angle: 0.15, scale: 1.06, delay: 0.76, bloom: 0.24, bounce: 0, hitR: 50
+            },
+
+            // --- 3 MINI CHAMOMILE / DAISY LUCU DI DEPAN ---
+            {
+                type: 'daisy', interactive: true,
+                name: 'Mini Chamomile Ceria',
+                tag: 'Anti-Badmood 🌼',
+                emoji: '🌼',
+                quote: 'Bunga aster mungil penyelamat mood! Kalau mulai capek belajar, istirahat sebentar 10 menit ya!',
+                ox: -18, oy: -12, angle: -0.12, scale: 0.95, delay: 0.82, bloom: 0.25, bounce: 0, hitR: 36
+            },
+            {
+                type: 'daisy', interactive: true,
+                name: 'Sunny Daisy Mungil',
+                tag: 'Good Luck UAS 🍀',
+                emoji: '🌼',
+                quote: 'Semoga dapet kursi ujian yang nyaman, pengawas yang ramah, dan hasil nilai yang memuaskan!',
+                ox: 18, oy: -10, angle: 0.14, scale: 0.95, delay: 0.86, bloom: 0.25, bounce: 0, hitR: 36
+            },
+            {
+                type: 'daisy', interactive: true,
+                name: 'Chamomile Penenang',
+                tag: 'Tetap Santai 🍵',
+                emoji: '🌼',
+                quote: 'Kayak teh chamomile yang menenangkan, semoga hati dan pikiran Madina selalu tenang selama ujian!',
+                ox: 0, oy: -146, angle: 0.03, scale: 0.92, delay: 0.88, bloom: 0.25, bounce: 0, hitR: 36
+            }
+        ];
+
+        function initBokehParticles() {
+            bokehParticles = [];
+            for (let i = 0; i < 24; i++) {
+                bokehParticles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 14 + 5,
+                    vx: (Math.random() - 0.5) * 0.22,
+                    vy: -Math.random() * 0.28 - 0.08,
+                    alpha: Math.random() * 0.26 + 0.08,
+                    color: i % 2 === 0 ? '#FFE6B8' : '#F9D3D0'
+                });
+            }
+        }
+        initBokehParticles();
+
+        /* =====================================================================
+           4. KONTROL INTERAKSI PENGGUNA
+           ===================================================================== */
+        function getBouquetScale() {
+            const minSide = Math.min(width, height);
+            if (width < 480) return Math.max(0.68, minSide / 520);
+            if (width < 768) return Math.max(0.84, minSide / 620);
+            return Math.min(1.12, height / 750);
+        }
+
+        function openBouquet() {
+            if (isOpened) return;
+            isOpened = true;
+            targetUnbox = 1.0;
+            bloomTimer = 0;
+
+            playBloomArpeggio();
+
+            const promptEl = document.getElementById('unboxPromptContainer');
+            promptEl.style.opacity = '0';
+            promptEl.style.transform = 'translateY(18px)';
+            setTimeout(() => promptEl.classList.add('hidden'), 420);
+
+            document.getElementById('subHeaderText').textContent = 'Yeay mekar! Tap bunganya satu-satu ya~ 🌸';
+
+            setTimeout(() => {
+                document.getElementById('bottomControls').classList.remove('hidden');
+                spawnPetalBurst(width * 0.5, height * 0.42, 20);
+            }, 600);
+        }
+
+        function replayBloom() {
+            playBloomArpeggio();
+            bloomTimer = 0;
+            dewDrops = [];
+            botanicalElements.forEach(item => {
+                item.bloom = 0.05;
+                item.bounce = 0.25;
+            });
+            closeFlowerNote();
+            spawnPetalBurst(width * 0.5, height * 0.42, 14);
+        }
+
+        function sprayDewMist() {
+            playMistSpraySound();
+            playHarpNote(987.77, 0.06, 0.55, 0.08);
+
+            const scale = getBouquetScale();
+            for (let i = 0; i < 40; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * 145 * scale;
+                dewDrops.push({
+                    relX: Math.cos(angle) * dist,
+                    relY: (-75 * scale) + Math.sin(angle) * dist * 0.82,
+                    r: (Math.random() * 3.0 + 1.8) * scale,
+                    alpha: 0,
+                    targetAlpha: Math.random() * 0.35 + 0.55,
+                    slideSpeed: Math.random() * 0.035 + 0.01
+                });
+            }
+
+            botanicalElements.forEach((item, idx) => {
+                if (item.interactive) {
+                    setTimeout(() => { item.bounce = 0.42; }, idx * 20);
+                }
+            });
+
+            showFlowerNote({
+                emoji: '💧',
+                name: 'Embun Pagi Segar',
+                tag: 'Auto Seger ✨',
+                quote: 'Cling! Bunganya abis disemprot embun biar makin segar & berkilau buat nemenin Madina belajar!'
+            });
+        }
+
+        function triggerWindGust() {
+            playHarpNote(659.25, 0, 0.75, 0.09);
+            playHarpNote(783.99, 0.1, 0.85, 0.09);
+            windTarget = 1.0;
+            setTimeout(() => { windTarget = 0; }, 1250);
+            spawnPetalBurst(width * 0.46, height * 0.38, 22);
+        }
+
+        function showFlowerNote(item) {
+            const wrapper = document.getElementById('flowerNoteWrapper');
+            document.getElementById('noteIcon').textContent = item.emoji;
+            document.getElementById('noteTitle').textContent = item.name;
+            document.getElementById('noteTag').textContent = item.tag;
+            document.getElementById('noteQuote').textContent = `"${item.quote}"`;
+
+            wrapper.classList.remove('hidden');
+            const card = wrapper.firstElementChild;
+            card.style.animation = 'none';
+            void card.offsetWidth;
+            card.style.animation = 'popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards';
+        }
+
+        function closeFlowerNote() {
+            document.getElementById('flowerNoteWrapper').classList.add('hidden');
+        }
+
+        function openGreetingModal() {
+            playHarpNote(523.25, 0, 0.7, 0.1);
+            playHarpNote(783.99, 0.08, 0.85, 0.1);
+            document.getElementById('greetingModal').classList.remove('hidden');
+        }
+
+        function closeGreetingModal() {
+            document.getElementById('greetingModal').classList.add('hidden');
+        }
+
+        function handleModalBackdropClick(e) {
+            if (e.target.id === 'greetingModal') {
+                closeGreetingModal();
+            }
+        }
+
+        function copyGreetingMessage() {
+            const text = "Semangat UAS, Madinaa! Ini kiriman bunga virtual biar mata seger abis baca materi ujian. Semoga UAS-nya lancar jaya, dimudahkan pas ngerjain soal-soalnya, dan kamu sehat selalu ya! Jangan keseringan begadang dan jangan lupa minum air putih. 🌼✨";
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                const label = document.getElementById('copyBtnText');
+                label.textContent = 'Tersalin! ✨';
+                playHarpNote(1046.50, 0, 0.45, 0.08);
+                setTimeout(() => { label.textContent = 'Salin Pesan'; }, 2200);
+            } catch (err) {}
+            document.body.removeChild(ta);
+        }
+
+        function spawnPetalBurst(x, y, count = 15) {
+            const colors = ['#F6B8C4', '#FCE0D6', '#F8C4B4', '#FFF6EA', '#E99CA9'];
+            for (let i = 0; i < count; i++) {
+                fallingPetals.push({
+                    x: x + (Math.random() - 0.5) * 140,
+                    y: y + (Math.random() - 0.5) * 90,
+                    vx: (Math.random() - 0.5) * 2.1 + 0.5,
+                    vy: Math.random() * 1.25 + 0.65,
+                    size: Math.random() * 7 + 5.5,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.06,
+                    phase: Math.random() * Math.PI * 2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 0.92
+                });
+            }
+        }
+
+        // Event Tap / Klik pada Canvas
+        canvas.addEventListener('pointerdown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+
+            if (!isOpened) {
+                const dist = Math.hypot(px - ribbonHitbox.x, py - ribbonHitbox.y);
+                if (dist <= ribbonHitbox.r * 1.65) {
+                    openBouquet();
+                }
+                return;
+            }
+
+            const scale = getBouquetScale();
+            for (let i = botanicalElements.length - 1; i >= 0; i--) {
+                const item = botanicalElements[i];
+                if (item.interactive && item.screenX !== undefined && item.screenY !== undefined) {
+                    const dist = Math.hypot(px - item.screenX, py - item.screenY);
+                    if (dist <= item.hitR * scale) {
+                        item.bounce = 1.0;
+                        const scaleNotes = [523.25, 587.33, 659.25, 783.99, 880.00, 987.77];
+                        playHarpNote(scaleNotes[i % scaleNotes.length], 0, 0.85, 0.11);
+                        spawnPetalBurst(item.screenX, item.screenY, 10);
+                        showFlowerNote(item);
+                        return;
+                    }
+                }
+            }
+        });
+
+        /* =====================================================================
+           5. FUNGSI RENDERING BOTANIKAL REALISTIS BERLAPIS
+           ===================================================================== */
+        function drawOrganicPetal(context, w, h, outerCol, innerCol, shadowCol, veinAlpha = 0.1) {
+            context.save();
+            context.shadowColor = shadowCol;
+            context.shadowBlur = 7;
+            context.shadowOffsetY = 3;
+
+            const grad = context.createRadialGradient(0, h * 0.12, safeRadius(w * 0.05), 0, -h * 0.35, safeRadius(h * 0.95));
+            grad.addColorStop(0, innerCol);
+            grad.addColorStop(0.68, outerCol);
+            grad.addColorStop(1, outerCol);
+
+            context.fillStyle = grad;
+            context.beginPath();
+            context.moveTo(0, 0);
+            context.bezierCurveTo(-w * 0.66, -h * 0.16, -w * 0.86, -h * 0.78, -w * 0.25, -h * 0.96);
+            context.bezierCurveTo(-w * 0.08, -h * 1.03, w * 0.08, -h * 1.03, w * 0.25, -h * 0.96);
+            context.bezierCurveTo(w * 0.86, -h * 0.78, w * 0.66, -h * 0.16, 0, 0);
+            context.closePath();
+            context.fill();
+
+            context.shadowBlur = 0;
+            context.shadowOffsetY = 0;
+            context.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+            context.lineWidth = 0.85;
+            context.stroke();
+
+            if (veinAlpha > 0) {
+                context.strokeStyle = `rgba(140, 72, 86, ${veinAlpha})`;
+                context.lineWidth = 0.6;
+                context.beginPath();
+                context.moveTo(0, -h * 0.08);
+                context.quadraticCurveTo(-w * 0.12, -h * 0.5, -w * 0.18, -h * 0.84);
+                context.moveTo(0, -h * 0.08);
+                context.quadraticCurveTo(w * 0.12, -h * 0.5, w * 0.18, -h * 0.84);
+                context.stroke();
+            }
+
+            context.restore();
+        }
+
+        // 1. Lush Pink Peony
+        function drawPeony(context, bloom, time) {
+            const openAmt = 0.22 + bloom * 0.78;
+            const pulse = 1 + Math.sin(time * 2.1) * 0.014;
+            context.scale(pulse, pulse);
+
+            // Lapisan kelopak luar
+            for (let i = 0; i < 10; i++) {
+                const a = (i / 10) * Math.PI * 2 + Math.sin(i * 1.6) * 0.11;
+                context.save();
+                context.rotate(a);
+                const s = openAmt * (0.94 + (i % 2) * 0.08);
+                context.scale(s, s);
+                drawOrganicPetal(context, 34, 48, '#F4A7B9', '#C95D78', 'rgba(110, 42, 60, 0.22)', 0.1);
+                context.restore();
+            }
+
+            // Lapisan kelopak tengah
+            for (let i = 0; i < 10; i++) {
+                const a = (i / 10) * Math.PI * 2 + 0.31;
+                context.save();
+                context.rotate(a);
+                const s = (0.18 + bloom * 0.70) * (0.9 + (i % 3) * 0.06);
+                context.scale(s, s);
+                drawOrganicPetal(context, 28, 39, '#FAD0DA', '#D96B86', 'rgba(120, 48, 66, 0.24)', 0.08);
+                context.restore();
+            }
+
+            // Lapisan kelopak dalam
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2 + 0.15;
+                context.save();
+                context.rotate(a);
+                const s = 0.15 + bloom * 0.55;
+                context.scale(s, s);
+                drawOrganicPetal(context, 22, 29, '#FFE6EC', '#E07A94', 'rgba(120, 48, 66, 0.26)', 0.05);
+                context.restore();
+            }
+
+            // Benang sari keemasan saat mekar
+            if (bloom > 0.35) {
+                context.save();
+                context.globalAlpha = Math.min(1, (bloom - 0.35) * 1.6);
+                const coreR = safeRadius(11 * bloom);
+                const coreGrad = context.createRadialGradient(0, 0, safeRadius(1), 0, 0, coreR);
+                coreGrad.addColorStop(0, '#8A4B38');
+                coreGrad.addColorStop(0.6, '#E8A848');
+                coreGrad.addColorStop(1, 'rgba(246, 198, 103, 0)');
+                context.fillStyle = coreGrad;
+                context.beginPath();
+                context.arc(0, 0, coreR, 0, Math.PI * 2);
+                context.fill();
+
+                context.fillStyle = '#FFE38E';
+                for (let s = 0; s < 14; s++) {
+                    const sa = (s / 14) * Math.PI * 2;
+                    const sr = (4 + (s % 3) * 2.5) * bloom;
+                    context.beginPath();
+                    context.arc(Math.cos(sa) * sr, Math.sin(sa) * sr, safeRadius(1.3), 0, Math.PI * 2);
+                    context.fill();
+                }
+                context.restore();
+            }
+        }
+
+        // 2. Peach Garden Rose (Spiral Golden Angle)
+        function drawGardenRose(context, bloom) {
+            const total = 22;
+            const maxR = 10 + bloom * 28;
+            for (let i = total; i >= 0; i--) {
+                const ratio = i / total;
+                const angle = i * 2.39996;
+                const dist = ratio * maxR * 0.42;
+                const pSize = (14 + ratio * 23) * (0.30 + bloom * 0.70);
+
+                context.save();
+                context.rotate(angle);
+                context.translate(0, -dist);
+
+                const outerCol = ratio > 0.55 ? '#FAD3C4' : '#F49D84';
+                const innerCol = ratio > 0.40 ? '#E67A62' : '#C85644';
+                drawOrganicPetal(context, pSize * 0.95, pSize * 1.05, outerCol, innerCol, 'rgba(130, 52, 40, 0.24)', 0.06);
+                context.restore();
+            }
+        }
+
+        // 3. Cream Butter Ranunculus
+        function drawRanunculus(context, bloom) {
+            for (let r = 4; r >= 1; r--) {
+                const count = 6 + r * 2;
+                const ringScale = (0.28 + bloom * 0.72) * (0.45 + (r / 4) * 0.6);
+                for (let i = 0; i < count; i++) {
+                    const angle = (i / count) * Math.PI * 2 + r * 0.45;
+                    context.save();
+                    context.rotate(angle);
+                    context.scale(ringScale, ringScale);
+                    const outerCol = r >= 3 ? '#FFFDF7' : '#FFF3D1';
+                    const innerCol = r >= 3 ? '#F4DFA6' : '#DFC178';
+                    drawOrganicPetal(context, 25, 31, outerCol, innerCol, 'rgba(135, 112, 65, 0.16)', 0.04);
+                    context.restore();
+                }
+            }
+            context.fillStyle = '#A8B87C';
+            context.beginPath();
+            context.arc(0, 0, safeRadius(4.5 * (0.5 + bloom * 0.5)), 0, Math.PI * 2);
+            context.fill();
+        }
+
+        // 4. Mini Chamomile / Daisy Lucu
+        function drawMiniDaisy(context, bloom) {
+            const openScale = 0.35 + bloom * 0.65;
+            context.save();
+            context.scale(openScale, openScale);
+
+            const petals = 14;
+            for (let i = 0; i < petals; i++) {
+                const a = (i / petals) * Math.PI * 2;
+                context.save();
+                context.rotate(a);
+                context.fillStyle = '#FFFDF9';
+                context.shadowColor = 'rgba(84, 55, 52, 0.14)';
+                context.shadowBlur = 4;
+                context.beginPath();
+                context.ellipse(0, -16, safeRadius(4.6), safeRadius(12), 0, 0, Math.PI * 2);
+                context.fill();
+                context.restore();
+            }
+
+            // Tengah kuning hangat chamomile
+            const centerGrad = context.createRadialGradient(-2, -2, safeRadius(1), 0, 0, safeRadius(9));
+            centerGrad.addColorStop(0, '#FFE074');
+            centerGrad.addColorStop(1, '#E29E2B');
+            context.fillStyle = centerGrad;
+            context.beginPath();
+            context.arc(0, 0, safeRadius(8.5), 0, Math.PI * 2);
+            context.fill();
+
+            context.restore();
+        }
+
+        // 5. Silver-Dollar Eucalyptus
+        function drawEucalyptus(context, bloom) {
+            const grow = 0.55 + bloom * 0.45;
+            context.save();
+            context.scale(grow, grow);
+
+            context.strokeStyle = '#6D826E';
+            context.lineWidth = 2.6;
+            context.lineCap = 'round';
+            context.beginPath();
+            context.moveTo(0, 55);
+            context.quadraticCurveTo(-4, 0, 2, -62);
+            context.stroke();
+
+            const leaves = [
+                { y: 34, side: -1, size: 17, rot: -0.55 },
+                { y: 26, side: 1, size: 16, rot: 0.52 },
+                { y: 6, side: -1, size: 16, rot: -0.48 },
+                { y: -2, side: 1, size: 15, rot: 0.46 },
+                { y: -22, side: -1, size: 14, rot: -0.42 },
+                { y: -28, side: 1, size: 13, rot: 0.40 },
+                { y: -46, side: -1, size: 11, rot: -0.32 },
+                { y: -58, side: 0, size: 10, rot: 0.05 }
+            ];
+
+            leaves.forEach((lf, idx) => {
+                context.save();
+                context.translate(lf.side * 4, lf.y);
+                context.rotate(lf.rot);
+
+                const grad = context.createRadialGradient(-lf.size * 0.2, -lf.size * 0.2, safeRadius(1.5), 0, 0, safeRadius(lf.size * 1.2));
+                grad.addColorStop(0, idx % 2 === 0 ? '#A5BEAA' : '#9AB59F');
+                grad.addColorStop(1, '#758F7B');
+
+                context.fillStyle = grad;
+                context.shadowColor = 'rgba(55, 74, 58, 0.16)';
+                context.shadowBlur = 5;
+                context.beginPath();
+                context.ellipse(lf.side * lf.size * 0.75, 0, safeRadius(lf.size), safeRadius(lf.size * 0.84), 0, 0, Math.PI * 2);
+                context.fill();
+
+                context.shadowBlur = 0;
+                context.strokeStyle = 'rgba(232, 243, 234, 0.45)';
+                context.lineWidth = 0.8;
+                context.stroke();
+                context.restore();
+            });
+
+            context.restore();
+        }
+
+        // 6. Daun Hijau Tua untuk Kedalaman Buket
+        function drawDarkFoliageLeaf(context, bloom) {
+            const grow = 0.55 + bloom * 0.45;
+            context.save();
+            context.scale(grow, grow);
+
+            const grad = context.createLinearGradient(0, 30, 0, -65);
+            grad.addColorStop(0, '#4F6953');
+            grad.addColorStop(1, '#6D8A70');
+
+            context.fillStyle = grad;
+            context.shadowColor = 'rgba(40, 56, 42, 0.2)';
+            context.shadowBlur = 6;
+            context.beginPath();
+            context.moveTo(0, 35);
+            context.bezierCurveTo(-28, 5, -24, -42, 0, -68);
+            context.bezierCurveTo(24, -42, 28, 5, 0, 35);
+            context.closePath();
+            context.fill();
+
+            context.shadowBlur = 0;
+            context.strokeStyle = 'rgba(180, 205, 182, 0.35)';
+            context.lineWidth = 1;
+            context.beginPath();
+            context.moveTo(0, 30);
+            context.lineTo(0, -58);
+            context.stroke();
+
+            context.restore();
+        }
+
+        // 7. Baby's Breath / Gypsophila
+        function drawBabysBreath(context, bloom) {
+            const grow = 0.5 + bloom * 0.5;
+            context.save();
+            context.scale(grow, grow);
+
+            const twigs = [
+                { x: 0, y: 40, tx: -26, ty: -32 },
+                { x: 0, y: 30, tx: 24, ty: -28 },
+                { x: 0, y: 20, tx: -8, ty: -48 },
+                { x: -12, y: 2, tx: -34, ty: -8 },
+                { x: 10, y: 4, tx: 32, ty: -6 }
+            ];
+
+            context.strokeStyle = '#8AA184';
+            context.lineWidth = 1.5;
+            twigs.forEach(b => {
+                context.beginPath();
+                context.moveTo(b.x, b.y);
+                context.quadraticCurveTo((b.x + b.tx) * 0.5, b.y - 12, b.tx, b.ty);
+                context.stroke();
+
+                const dots = [
+                    { dx: 0, dy: 0, r: 5.5 },
+                    { dx: -7, dy: 4, r: 4.5 },
+                    { dx: 7, dy: 3, r: 4.5 },
+                    { dx: -3, dy: -6, r: 4.2 },
+                    { dx: 5, dy: -5, r: 4.0 }
+                ];
+
+                dots.forEach(c => {
+                    const fx = b.tx + c.dx;
+                    const fy = b.ty + c.dy;
+                    context.fillStyle = '#FFFFFF';
+                    context.beginPath();
+                    context.arc(fx, fy, safeRadius(c.r * (0.45 + bloom * 0.55)), 0, Math.PI * 2);
+                    context.fill();
+
+                    context.fillStyle = '#F3E3A2';
+                    context.beginPath();
+                    context.arc(fx, fy, safeRadius(c.r * 0.28), 0, Math.PI * 2);
+                    context.fill();
+                });
+            });
+
+            context.restore();
+        }
+
+        /* =====================================================================
+           6. KERTAS KRAFT PEMBUNGKUS, TISSUE PAPER, PITA SATIN, & HANG TAG
+           ===================================================================== */
+        function drawKraftBack(context, cx, cy, scale, openAmt) {
+            context.save();
+            context.translate(cx, cy);
+            context.scale(scale, scale);
+
+            // Bayangan lembut buket di latar
+            const shGrad = context.createRadialGradient(0, 215, safeRadius(10), 0, 215, safeRadius(145));
+            shGrad.addColorStop(0, 'rgba(84, 55, 52, 0.22)');
+            shGrad.addColorStop(1, 'rgba(84, 55, 52, 0)');
+            context.fillStyle = shGrad;
+            context.beginPath();
+            context.ellipse(0, 215, safeRadius(140), safeRadius(26), 0, 0, Math.PI * 2);
+            context.fill();
+
+            const spread = 112 + openAmt * 82;
+            const topY = -124 - openAmt * 44;
+
+            // Kertas Kraft Belakang
+            const kraftGrad = context.createLinearGradient(-spread, topY, spread, 195);
+            kraftGrad.addColorStop(0, '#D6B48E');
+            kraftGrad.addColorStop(0.5, '#C49E76');
+            kraftGrad.addColorStop(1, '#AE865E');
+
+            context.fillStyle = kraftGrad;
+            context.shadowColor = 'rgba(68, 42, 39, 0.22)';
+            context.shadowBlur = 20;
+            context.shadowOffsetY = 8;
+
+            context.beginPath();
+            context.moveTo(0, 200);
+            context.lineTo(-spread, topY + 26);
+            context.quadraticCurveTo(-spread * 0.55, topY - 24, 0, topY - 10);
+            context.quadraticCurveTo(spread * 0.55, topY - 24, spread, topY + 26);
+            context.closePath();
+            context.fill();
+
+            // Serat tekstur kertas kraft halus
+            context.shadowBlur = 0;
+            context.strokeStyle = 'rgba(130, 92, 56, 0.14)';
+            context.lineWidth = 1;
+            for (let k = -4; k <= 4; k++) {
+                context.beginPath();
+                context.moveTo(k * 6, 175);
+                context.lineTo(k * (spread * 0.18), topY + 20);
+                context.stroke();
+            }
+
+            // Tissue Paper Putih Lembut di Dalam
+            context.fillStyle = 'rgba(255, 253, 249, 0.84)';
+            context.beginPath();
+            context.moveTo(0, 170);
+            context.lineTo(-spread * 0.85, topY + 38);
+            context.quadraticCurveTo(-spread * 0.4, topY - 6, 0, topY + 8);
+            context.quadraticCurveTo(spread * 0.4, topY - 6, spread * 0.85, topY + 38);
+            context.closePath();
+            context.fill();
+
+            context.restore();
+        }
+
+        function drawKraftFrontAndRibbon(context, cx, cy, scale, openAmt, time, swayAngle) {
+            context.save();
+            context.translate(cx, cy);
+            context.scale(scale, scale);
+
+            // Tangkai-tangkai hijau bawah
+            context.strokeStyle = '#6B826A';
+            context.lineWidth = 4;
+            for (let s = -3; s <= 3; s++) {
+                context.beginPath();
+                context.moveTo(s * 4, 80);
+                context.lineTo(s * 7, 196);
+                context.stroke();
+            }
+
+            const foldSpread = 76 + openAmt * 66;
+            const foldTopY = -12 + openAmt * 24;
+
+            // Lipatan Kraft Kiri
+            const leftGrad = context.createLinearGradient(-foldSpread, foldTopY, 20, 198);
+            leftGrad.addColorStop(0, '#E0C09C');
+            leftGrad.addColorStop(1, '#BA926A');
+            context.fillStyle = leftGrad;
+            context.shadowColor = 'rgba(68, 42, 39, 0.24)';
+            context.shadowBlur = 14;
+            context.beginPath();
+            context.moveTo(0, 202);
+            context.lineTo(-foldSpread, foldTopY);
+            context.lineTo(-14, foldTopY + 52);
+            context.lineTo(12, 202);
+            context.closePath();
+            context.fill();
+
+            // Lipatan Kraft Kanan
+            const rightGrad = context.createLinearGradient(foldSpread, foldTopY, -20, 198);
+            rightGrad.addColorStop(0, '#D2AE87');
+            rightGrad.addColorStop(1, '#A98058');
+            context.fillStyle = rightGrad;
+            context.beginPath();
+            context.moveTo(0, 202);
+            context.lineTo(foldSpread, foldTopY + 4);
+            context.lineTo(14, foldTopY + 54);
+            context.lineTo(-8, 202);
+            context.closePath();
+            context.fill();
+
+            // Pita Satin Champagne-Pink
+            const ribbonY = 82;
+            ribbonHitbox.x = cx;
+            ribbonHitbox.y = cy + ribbonY * scale;
+            ribbonHitbox.r = 72 * scale;
+
+            const beltGrad = context.createLinearGradient(-34, ribbonY, 34, ribbonY);
+            beltGrad.addColorStop(0, '#C77278');
+            beltGrad.addColorStop(0.5, '#F3B4BA');
+            beltGrad.addColorStop(1, '#C77278');
+            context.fillStyle = beltGrad;
+            context.shadowColor = 'rgba(84, 55, 52, 0.24)';
+            context.shadowBlur = 8;
+            drawRoundedRectPath(context, -34, ribbonY - 9, 68, 18, 6);
+            context.fill();
+
+            // Ekor Pita Menjuntai
+            const tailSpread = openAmt * 18;
+            context.strokeStyle = '#DF8D93';
+            context.lineWidth = 11;
+            context.lineCap = 'round';
+            context.beginPath();
+            context.moveTo(-6, ribbonY + 4);
+            context.quadraticCurveTo(-24 - tailSpread, ribbonY + 42, -32 - tailSpread, ribbonY + 78);
+            context.moveTo(6, ribbonY + 4);
+            context.quadraticCurveTo(24 + tailSpread, ribbonY + 42, 32 + tailSpread, ribbonY + 78);
+            context.stroke();
+
+            // Simpul Kupu-Kupu Satin
+            const bowScale = 1 - openAmt * 0.20;
+            context.save();
+            context.translate(0, ribbonY);
+            context.scale(bowScale, bowScale);
+
+            const bowGrad = context.createRadialGradient(0, 0, safeRadius(3), 0, 0, safeRadius(48));
+            bowGrad.addColorStop(0, '#FAD2D6');
+            bowGrad.addColorStop(0.6, '#E49399');
+            bowGrad.addColorStop(1, '#C56E75');
+            context.fillStyle = bowGrad;
+
+            context.beginPath();
+            context.moveTo(0, 0);
+            context.bezierCurveTo(-48, -28, -56, 22, 0, 6);
+            context.fill();
+
+            context.beginPath();
+            context.moveTo(0, 0);
+            context.bezierCurveTo(48, -28, 56, 22, 0, 6);
+            context.fill();
+
+            context.fillStyle = '#F5B8BE';
+            drawRoundedRectPath(context, -10, -9, 20, 18, 7);
+            context.fill();
+            context.restore();
+
+            // Label Hang Tag: "SEMANGAT UAS! — Untuk Madina 🌼"
+            context.save();
+            context.translate(16, ribbonY + 6);
+            const tagSwing = Math.sin(time * 2.1) * 0.055 + swayAngle * 1.5;
+            context.rotate(0.22 + tagSwing);
+
+            context.strokeStyle = '#C7A27C';
+            context.lineWidth = 1.4;
+            context.beginPath();
+            context.moveTo(0, 0);
+            context.lineTo(8, 16);
+            context.stroke();
+
+            context.fillStyle = '#FFFDF9';
+            context.shadowColor = 'rgba(84, 55, 52, 0.2)';
+            context.shadowBlur = 10;
+            context.shadowOffsetY = 4;
+            drawRoundedRectPath(context, -26, 14, 92, 40, 8);
+            context.fill();
+
+            context.shadowBlur = 0;
+            context.strokeStyle = 'rgba(196, 158, 118, 0.65)';
+            context.lineWidth = 1;
+            context.stroke();
+
+            context.fillStyle = '#D4B28C';
+            context.beginPath();
+            context.arc(8, 20, safeRadius(2.4), 0, Math.PI * 2);
+            context.fill();
+
+            context.fillStyle = '#6B8470';
+            context.font = '700 8px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            context.textAlign = 'center';
+            context.fillText('SEMANGAT UAS!', 20, 32);
+
+            context.fillStyle = '#543734';
+            context.font = '700 12px Georgia, "Times New Roman", serif';
+            context.fillText('Untuk Madina 🌼', 20, 46);
+
+            context.restore();
+            context.restore();
+        }
+
+        /* =====================================================================
+           7. LOOP ANIMASI UTAMA (60 FPS STABIL & ANTI-ERROR)
+           ===================================================================== */
+        let lastTime = performance.now();
+
+        function animate(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+            const timeSec = now / 1000;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. Sinar Matahari Hangat Diagonal
+            const sunGrad = ctx.createLinearGradient(0, 0, width * 0.75, height * 0.75);
+            sunGrad.addColorStop(0, 'rgba(255, 250, 238, 0.58)');
+            sunGrad.addColorStop(1, 'rgba(255, 250, 238, 0)');
+            ctx.fillStyle = sunGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // 2. Partikel Bokeh Hangat Mengambang
+            bokehParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.y < -20) {
+                    p.y = height + 20;
+                    p.x = Math.random() * width;
+                }
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, safeRadius(p.r), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 3. Interpolasi Animasi Buka Buket & Angin
+            unboxProgress += (targetUnbox - unboxProgress) * Math.min(1, dt * 4.2);
+            windAmount += (windTarget - windAmount) * Math.min(1, dt * 3.5);
+
+            if (isOpened) {
+                bloomTimer += dt;
+            }
+
+            const baseSway = Math.sin(timeSec * 1.35) * 0.020 + Math.sin(timeSec * 2.4) * 0.007;
+            const gustSway = Math.sin(timeSec * 5.4) * 0.062 * windAmount + 0.038 * windAmount;
+            const totalSway = baseSway + gustSway;
+
+            const scale = getBouquetScale();
+            const centerX = width * 0.5;
+            const centerY = height * (width < 640 ? 0.52 : 0.54);
+
+            // 4. Gambar Kertas Kraft & Tissue Belakang
+            drawKraftBack(ctx, centerX, centerY, scale, unboxProgress);
+
+            // 5. Gambar Seluruh Bunga & Dedaunan Berlapis
+            const emerge = 0.52 + unboxProgress * 0.48;
+
+            botanicalElements.forEach((item, idx) => {
+                if (isOpened) {
+                    const raw = Math.max(0, Math.min(1, (bloomTimer - item.delay) / 1.15));
+                    const eased = 1 - Math.pow(1 - raw, 3);
+                    item.bloom += (eased - item.bloom) * Math.min(1, dt * 6);
+                }
+
+                item.bounce *= Math.pow(0.06, dt);
+                const bounceScale = 1 + Math.sin(item.bounce * Math.PI * 3) * 0.16 * item.bounce;
+
+                const stemSway = totalSway * (1 + idx * 0.03);
+                const localX = item.ox * emerge;
+                const localY = (item.oy * emerge) + (1 - emerge) * 32;
+
+                const pivotY = 82;
+                const relY = localY - pivotY;
+                const rotX = localX * Math.cos(stemSway) - relY * Math.sin(stemSway);
+                const rotY = pivotY + localX * Math.sin(stemSway) + relY * Math.cos(stemSway);
+
+                const screenX = centerX + rotX * scale;
+                const screenY = centerY + rotY * scale;
+
+                item.screenX = screenX;
+                item.screenY = screenY;
+
+                // Batang penghubung ke pita
+                ctx.save();
+                ctx.strokeStyle = '#6C846B';
+                ctx.lineWidth = 3.2 * scale;
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY + 82 * scale);
+                ctx.quadraticCurveTo(
+                    (centerX + screenX) * 0.5,
+                    (centerY + 82 * scale + screenY) * 0.5 + 12 * scale,
+                    screenX,
+                    screenY
+                );
+                ctx.stroke();
+                ctx.restore();
+
+                // Kepala Bunga / Dedaunan
+                ctx.save();
+                ctx.translate(screenX, screenY);
+                ctx.rotate(item.angle * emerge + stemSway * 1.35);
+                const finalScale = scale * item.scale * bounceScale * (0.62 + emerge * 0.38);
+                ctx.scale(finalScale, finalScale);
+
+                if (item.type === 'peony') {
+                    drawPeony(ctx, item.bloom, timeSec + idx);
+                } else if (item.type === 'rose') {
+                    drawGardenRose(ctx, item.bloom);
+                } else if (item.type === 'ranunculus') {
+                    drawRanunculus(ctx, item.bloom);
+                } else if (item.type === 'daisy') {
+                    drawMiniDaisy(ctx, item.bloom);
+                } else if (item.type === 'eucalyptus') {
+                    drawEucalyptus(ctx, item.bloom);
+                } else if (item.type === 'darkleaf') {
+                    drawDarkFoliageLeaf(ctx, item.bloom);
+                } else if (item.type === 'babysbreath') {
+                    drawBabysBreath(ctx, item.bloom);
+                }
+
+                ctx.restore();
+            });
+
+            // 6. Gambar Kertas Kraft Depan, Pita Satin, & Hang Tag
+            drawKraftFrontAndRibbon(ctx, centerX, centerY, scale, unboxProgress, timeSec, totalSway);
+
+            // 7. Gambar Tetesan Embun Berkilau
+            if (dewDrops.length > 0 && isOpened) {
+                dewDrops.forEach(drop => {
+                    drop.alpha += (drop.targetAlpha - drop.alpha) * Math.min(1, dt * 4);
+                    drop.relY += drop.slideSpeed;
+
+                    const dx = centerX + drop.relX + Math.sin(totalSway) * 40;
+                    const dy = centerY + drop.relY;
+
+                    ctx.save();
+                    ctx.globalAlpha = drop.alpha;
+
+                    ctx.fillStyle = 'rgba(84, 55, 52, 0.22)';
+                    ctx.beginPath();
+                    ctx.arc(dx + 0.8, dy + 1.2, safeRadius(drop.r), 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const dGrad = ctx.createRadialGradient(
+                        dx - drop.r * 0.3, dy - drop.r * 0.3, safeRadius(0.2),
+                        dx, dy, safeRadius(drop.r)
+                    );
+                    dGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+                    dGrad.addColorStop(0.5, 'rgba(235, 248, 255, 0.45)');
+                    dGrad.addColorStop(1, 'rgba(180, 215, 235, 0.65)');
+                    ctx.fillStyle = dGrad;
+                    ctx.beginPath();
+                    ctx.arc(dx, dy, safeRadius(drop.r), 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(dx - drop.r * 0.35, dy - drop.r * 0.35, safeRadius(drop.r * 0.32), 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+                });
+            }
+
+            // 8. Gambar Kelopak Bunga Melayang Jatuh
+            for (let i = fallingPetals.length - 1; i >= 0; i--) {
+                const pt = fallingPetals[i];
+                pt.phase += dt * 3.1;
+                pt.x += pt.vx + Math.sin(pt.phase) * 0.9 + windAmount * 2.4;
+                pt.y += pt.vy;
+                pt.rot += pt.vRot;
+
+                if (pt.y > height + 30) {
+                    fallingPetals.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(pt.x, pt.y);
+                ctx.rotate(pt.rot);
+                ctx.globalAlpha = pt.alpha;
+                ctx.fillStyle = pt.color;
+                ctx.shadowColor = 'rgba(84, 55, 52, 0.14)';
+                ctx.shadowBlur = 4;
+                ctx.beginPath();
+                ctx.moveTo(0, -pt.size);
+                ctx.bezierCurveTo(pt.size * 0.85, -pt.size * 0.4, pt.size * 0.75, pt.size * 0.7, 0, pt.size);
+                ctx.bezierCurveTo(-pt.size * 0.75, pt.size * 0.7, -pt.size * 0.85, -pt.size * 0.4, 0, -pt.size);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Jalankan animasi segera dan juga saat window onload
+        requestAnimationFrame(animate);
+        window.onload = function () {
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
+```
